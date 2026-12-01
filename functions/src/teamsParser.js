@@ -1,8 +1,12 @@
 const { DONUT_EMOJI } = require('./config');
+const {
+  DONUT_LABEL_PATTERN,
+  DONUT_LITERAL_PATTERN,
+  DONUT_SHORTCODE_PATTERN,
+  countDonuts,
+  decodeHtmlEntities,
+} = require('./donutCounter');
 
-const DONUT_LITERAL_PATTERN = /\u{1F369}\uFE0F?/gu;
-const DONUT_SHORTCODE_PATTERN = /:(?:donut|doughnut):/giu;
-const DONUT_LABEL_PATTERN = '(?:\\u{1F369}\\uFE0F?|1f369|u1f369|:(?:donut|doughnut):|donut|doughnut)';
 const DONUT_ALT_TAG_PATTERN = new RegExp(
   `<[^>]*(?:alt|title|aria-label|itemid|data-tid|data-emoji-id)=["']\\s*${DONUT_LABEL_PATTERN}\\s*["'][^>]*(?:>\\s*<\\/[^>]+>|\\/?>|>)`,
   'giu'
@@ -11,18 +15,6 @@ const DONUT_EMOJI_TAG_PATTERN = new RegExp(
   `<[^>]*(?:emoji|emoticon)[^>]*(?:donut|doughnut|1f369)[^>]*(?:>\\s*<\\/[^>]+>|\\/?>|>)`,
   'giu'
 );
-
-function decodeHtmlEntities(text) {
-  return String(text || '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#([0-9]+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/g, "'");
-}
 
 function stripHtml(text) {
   return decodeHtmlEntities(text)
@@ -58,33 +50,6 @@ function normalizeTeamsDonutEmoji(text) {
     .replace(DONUT_EMOJI_TAG_PATTERN, DONUT_EMOJI);
 }
 
-function attachmentSearchText(attachments = []) {
-  return attachments.map((attachment) => {
-    const content = typeof attachment.content === 'string'
-      ? attachment.content
-      : JSON.stringify(attachment.content || '');
-    return [
-      attachment.name,
-      attachment.contentType,
-      attachment.contentUrl,
-      attachment.thumbnailUrl,
-      content,
-    ].filter(Boolean).join(' ');
-  }).join(' ');
-}
-
-function teamsEmojiImageFallbackCount(attachments = []) {
-  const contentTypes = attachments.map((attachment) => String(attachment.contentType || '').toLowerCase());
-  const hasHtmlAttachment = contentTypes.includes('text/html');
-  if (!hasHtmlAttachment) return 0;
-
-  return contentTypes.filter((contentType) => contentType === 'image/*').length;
-}
-
-function countDonutLiterals(text) {
-  return [...String(text || '').matchAll(DONUT_LITERAL_PATTERN)].length;
-}
-
 function isBotMention(mention, activity) {
   const mentioned = mention?.mentioned || {};
   const recipient = activity?.recipient || {};
@@ -113,7 +78,6 @@ function joinSplitMentions(mentionedUsers) {
 
 function parseTeamsDonutActivity(activity) {
   const text = normalizeTeamsDonutEmoji(activity?.text || '');
-  const attachmentText = normalizeTeamsDonutEmoji(attachmentSearchText(activity?.attachments || []));
   const mentions = (activity?.entities || []).filter((entity) => entity.type === 'mention');
   const botWasMentioned = mentions.some((mention) => isBotMention(mention, activity));
   const recipientTeamsUsers = joinSplitMentions(mentions
@@ -121,10 +85,7 @@ function parseTeamsDonutActivity(activity) {
     .map((mention) => mention.mentioned)
     .filter(Boolean));
 
-  const textDonutCount = countDonutLiterals(text);
-  const attachmentImageDonutCount = teamsEmojiImageFallbackCount(activity?.attachments || []);
-  const attachmentMetadataDonutCount = countDonutLiterals(attachmentText);
-  const donutCount = textDonutCount || attachmentImageDonutCount || attachmentMetadataDonutCount;
+  const donutCount = countDonuts({ text: activity?.text, attachments: activity?.attachments || [] });
   const messageText = replaceMentionTagsForMessage(text, mentions, activity);
   const message = stripHtml(messageText.replace(DONUT_LITERAL_PATTERN, ''));
 
@@ -143,11 +104,8 @@ function parseTeamsDonutActivity(activity) {
 }
 
 module.exports = {
-  attachmentSearchText,
-  countDonutLiterals,
   parseTeamsDonutActivity,
   normalizeTeamsDonutEmoji,
   replaceMentionTagsForMessage,
   stripHtml,
-  teamsEmojiImageFallbackCount,
 };

@@ -19,6 +19,10 @@ Rollback tag: `codex/teams-emoji-log-baseline-20261107` (`9158bde`).
 - Cause, as far as the logs show: the donut was only in the formatted copy, in a form
   the parser does not recognise. The log did not record the formatted copy, so its
   exact form is unknown.
+- CORRECTION (1 December 2026): that cause was never confirmed. The only refusal found
+  with the new logging (26 November 06:12Z, a different message) had no emoji in its
+  formatted copy. Whether its sender added a donut is unknown, and Alison's refusal is
+  still unexplained. See `TEAMS_DONUT_COUNT_LOG.md` for the separate counting fix.
 - Note: `firebase functions:log --lines N` returns different time windows for
   different `N` (5 → newest, 1000 → oldest). Small values reach the newest entries.
 
