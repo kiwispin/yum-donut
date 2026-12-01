@@ -33,7 +33,9 @@ Rollback tag: `codex/teams-donut-count-baseline-20261201` (`36ad004`).
 - ACCEPTED — `functions/src/donutCounter.js` (new) counts donuts:
   - It reads the text and the formatted copy as nested tags. A label, its picture and
     a 🍩 inside it are one donut. Different kinds of label directly side by side can
-    describe one donut, so they give a range (fewest to most).
+    describe one donut, so they give a range (fewest to most). In the formatted copy
+    they can also have a space between them (found in review: it counted as 2). So two
+    real donuts of different kinds, with no words between them, can count as 1.
   - `<blockquote>`, `<quoted>` and mentions are not counted. Donuts in the formatted
     copy's quote are also taken off the plain text, which can repeat them unmarked.
     If the text leaves the quoted words out, the formatted copy still supplies the
@@ -64,13 +66,13 @@ Rollback tag: `codex/teams-donut-count-baseline-20261201` (`36ad004`).
 
 ## Checks
 
-- `functions`: `npm test` 228 pass, 0 fail (9 new in `test/donutCounter.test.js`). All
+- `functions`: `npm test` 229 pass, 0 fail (10 new in `test/donutCounter.test.js`). All
   11 existing parser tests pass unchanged, including the four April emoji tests.
   `npx eslint .` clean.
 - The new tests cover other pictures, pictures with no donut, unexplained pictures,
-  split labels, several real donuts, quotes, forwarded messages, names, copies that
+  split or spaced labels, several real donuts, quotes, forwarded messages, names, copies that
   disagree, and broken or very long markup. One sends a full gift through the bot.
-- All 9 new tests fail on the previous parser because of its counts. There, the full
+- All 10 new tests fail on the previous parser because of its counts. There, the full
   gift test gives the owner's exact reply ("Sent 3 donuts each to Alison and
   Linaree"); now it says 1 each, and each balance rises by 1.
 - Worst case tested: deliberately broken 27,000–30,000-character messages took about

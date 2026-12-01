@@ -68,10 +68,20 @@ test('a label, its picture and the character inside it are one donut', () => {
   }
 });
 
+test('a space between a label and its picture does not make two donuts', () => {
+  for (const space of [' ', '   ', '&nbsp;', '&#x200B;']) {
+    const copy = `<span title="Doughnut"></span>${space}<img alt="🍩" src="x">`;
+    assert.equal(count(TEXT, [html(copy)]), 1, space);
+    assert.equal(count(TEXT, [...pictures(1), html(copy)]), 1, space);
+    assert.equal(count(TEXT, [html(`${copy} ${copy}`)]), 2, space);
+    assert.equal(count(TEXT, [...pictures(2), html(`${copy} ${copy}`)]), 2, space);
+  }
+});
+
 test('every real donut still counts', () => {
   assert.equal(count(`${TEXT} 🍩🍩🍩`, []), 3);
   assert.equal(count(`${TEXT} 🍩🍩🍩`, [html('<p>well done 🍩🍩🍩</p>')]), 3);
-  assert.equal(count(`${TEXT} 🍩️ :donut: :doughnut:`, []), 3);
+  assert.equal(count(`${TEXT} 🍩\uFE0F :donut: :doughnut:`, []), 3);
   assert.equal(count(TEXT, [...pictures(3), html(`<p>${donut}${donut}${donut}</p>`)]), 3);
   assert.equal(count(TEXT, [html(`<p>${`<span title="Doughnut">${donut}</span>`.repeat(3)}</p>`)]), 3);
   assert.equal(count(TEXT, [html('<p>🍩 well done <img alt="🍩" src="x"></p>')]), 2);

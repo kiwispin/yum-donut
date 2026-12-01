@@ -1,11 +1,12 @@
-const DONUT_LITERAL_PATTERN = /\u{1F369}️?/gu;
+const DONUT_LITERAL_PATTERN = /\u{1F369}\uFE0F?/gu;
 const DONUT_SHORTCODE_PATTERN = /:(?:donut|doughnut):/giu;
 const DONUT_LABEL_PATTERN = '(?:\\u{1F369}\\uFE0F?|1f369|u1f369|:(?:donut|doughnut):|donut|doughnut)';
 
 const DONUT_LABEL = new RegExp(`^\\s*${DONUT_LABEL_PATTERN}\\s*$`, 'iu');
 const DONUT_OR_SHORTCODE = new RegExp(`${DONUT_LITERAL_PATTERN.source}|${DONUT_SHORTCODE_PATTERN.source}`, 'iu');
 const LABEL_ATTRIBUTES = ['alt', 'title', 'aria-label', 'itemid', 'data-tid', 'data-emoji-id'];
-const TAG_PATTERN = /<(\/?)([a-z][a-z0-9:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+const VISIBLE = /[^\s\p{Cf}]/u;
+const TAG_PATTERN =/<(\/?)([a-z][a-z0-9:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 const ATTRIBUTE_PATTERN = /([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const MAX_DEPTH = 200;
 const VOID_TAGS = new Set(['img', 'br', 'hr']);
@@ -78,7 +79,9 @@ function isPicture({ name, attributes }) {
 // - fewest: the donuts it must hold. Different tags or characters side by side may all describe one donut.
 // - most: the donuts it could hold if each of those were its own donut.
 // - otherPictures: pictures that are not new donuts. quoted: donuts in earlier messages it quotes.
-function readDonuts(nodes) {
+// In the formatted copy a space can sit between an emoji's label and its picture, so there only
+// visible words separate donuts. In the plain text a space does too.
+function readDonuts(nodes, spacesSeparate) {
   const found = { fewest: 0, most: 0, otherPictures: 0, quoted: 0, hasQuote: false };
   let sideBySide = new Map();
   const gap = () => {
@@ -98,7 +101,7 @@ function readDonuts(nodes) {
     if (typeof node === 'string') {
       node.split(DONUT_OR_SHORTCODE).forEach((words, index) => {
         if (index > 0) addDonuts('text', 1);
-        if (words) gap();
+        if (spacesSeparate ? words : VISIBLE.test(words)) gap();
       });
       return;
     }
@@ -107,7 +110,7 @@ function readDonuts(nodes) {
       return;
     }
     if (QUOTE_TAGS.has(node.name)) {
-      const inner = readDonuts(node.children);
+      const inner = readDonuts(node.children, spacesSeparate);
       gap();
       addQuotes(inner);
       found.hasQuote = true;
@@ -117,13 +120,13 @@ function readDonuts(nodes) {
     }
     if (isDonut(node)) {
       // A label, its picture and a 🍩 inside it are one donut.
-      const inner = readDonuts(node.children);
+      const inner = readDonuts(node.children, spacesSeparate);
       addQuotes(inner);
       addDonuts(node.name, Math.max(1, inner.fewest));
       return;
     }
     if (isPicture(node)) {
-      const inner = readDonuts(node.children);
+      const inner = readDonuts(node.children, spacesSeparate);
       if (inner.most === 0) {
         gap();
         addQuotes(inner);
@@ -149,8 +152,8 @@ function countDonuts({ text, attachments = [] }) {
   const typeOf = (attachment) => String(attachment?.contentType || '').toLowerCase();
   const htmlCopy = attachments.find((attachment) => typeOf(attachment) === 'text/html');
   const pictures = attachments.filter((attachment) => typeOf(attachment) === 'image/*').length;
-  const written = readDonuts(parseMarkup(text));
-  const formatted = readDonuts(parseMarkup(typeof htmlCopy?.content === 'string' ? htmlCopy.content : ''));
+  const written = readDonuts(parseMarkup(text), true);
+  const formatted = readDonuts(parseMarkup(typeof htmlCopy?.content === 'string' ? htmlCopy.content : ''), false);
 
   // Plain text can repeat a quoted message with nothing to mark it, so take those donuts off.
   const writtenCount = written.hasQuote ? written.fewest : Math.max(0, written.fewest - formatted.quoted);
