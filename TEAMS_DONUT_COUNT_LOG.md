@@ -101,9 +101,14 @@ The owner approved the release ("Release it").
   05:15:51Z and passed its startup probe at 05:15:53Z. The newest log entries show no
   errors. An empty POST still returns 500, as before.
 - No website change. No balances changed.
-- NOT VERIFIED YET — a real Teams gift. The owner's two checks, sent as the teacher
-  with Teams' emoji picker: one 🍩 and one 👏 to two people (reply: 1 donut each), and
-  two 🍩 to one person (reply: 2 donuts).
+- VERIFIED BY THE OWNER — asked to send two real gifts as the teacher with Teams' emoji
+  picker, the owner reported "Both right": one 🍩 and one 👏 to two people (1 donut
+  each), and two 🍩 to one person (2 donuts). The replies, logs and balances were not
+  checked separately, and the device used is not known.
+- If the gifts were sent as described, the second did not use the fallback for
+  unexplained pictures, which gives 1 at most. That fallback, quoted messages and other
+  devices are still unproven with real messages. Which problem the original message
+  hit, and why Alison's was refused, are still not known.
 
 Plan as approved:
 
