@@ -12,7 +12,10 @@ Users mention the bot in Teams:
 
 The function:
 
-- counts donut emojis as the amount per recipient;
+- counts donut emojis as the amount per recipient (`src/donutCounter.js`). Other
+  emoji, pictures, quoted messages and names do not count. Teams' plain text and
+  formatted copies are compared, not added, and the smaller count wins if they
+  disagree. Pictures that nothing describes count as one donut at most;
 - allows multiple mentioned recipients;
 - enforces the same 5-donut daily giving limit;
 - charges students for their gifts like the web app: out of the wallet first, then the bank (Mr Rayner's gifts stay free). A student must have signed in to Yum Donut once, so their account is linked, before they can give from Teams;
