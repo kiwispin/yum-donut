@@ -87,9 +87,25 @@ If one donut each was intended, Alison and Linaree each have 2 extra. The gift t
 6, over the 5-a-day student limit, so it was sent as a teacher gift, which is free. No
 balance was changed; whether to take the extras back is the owner's decision.
 
-## Release — not yet
+## Release — 1 December 2026
 
-Waiting for the owner's approval. When approved:
+The owner approved the release ("Release it").
+
+- SOURCE PUSHED — `7d49ec6` and `5ba2744` merged into `main` as `1368916` with an
+  ordinary `--no-ff` merge, before deploying. `main` and
+  `claude/fervent-payne-13daed` were both at `1368916`, and the rollback tag at
+  `36ad004`. Verified with `git ls-remote`. `main` had not moved since the baseline,
+  and the merged files are identical to the tested commit (229 pass, lint clean).
+- DEPLOYED — `deploy --only functions:teams:teamsBot` from `1368916`: "Successful
+  update operation", "Deploy complete!" (219.52 KB). The new instance started at
+  05:15:51Z and passed its startup probe at 05:15:53Z. The newest log entries show no
+  errors. An empty POST still returns 500, as before.
+- No website change. No balances changed.
+- NOT VERIFIED YET — a real Teams gift. The owner's two checks, sent as the teacher
+  with Teams' emoji picker: one 🍩 and one 👏 to two people (reply: 1 donut each), and
+  two 🍩 to one person (reply: 2 donuts).
+
+Plan as approved:
 
 1. Merge into `main` (ordinary merge) and push `main`, the branch and the rollback
    tag. Check the remote IDs with `git ls-remote`.
